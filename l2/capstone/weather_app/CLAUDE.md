@@ -4,6 +4,8 @@
 >
 > **Who uses this:** AI assistants (Claude Code), developers, code reviewers
 >
+> **Project:** Weather App - Provides real-time weather updates, forecasts, and location-based insights using a free weather API. Built with Flutter following a modular clean architecture, focusing on performance, scalability, and clear separation of concerns.
+>
 > **How to Use:**
 > 1. Review [Essential Rules](#-essential-rules) for your task
 > 2. Check [Quick Decision Trees](#-quick-decision-trees) for common questions
@@ -263,3 +265,5 @@ See [Git Workflow Guide](docs/git_workflow.md) for complete checklist and conven
 
 **Last Updated:** 2025-11-01
 **Version:** 3.0 (Major improvements: Testing Guide, new commands /create-test, /create-page, /create-feature, Performance skill)
+- AppError should be in Domain layer
+- Result should always be placed into domain layer... and get the original Result from result skill
