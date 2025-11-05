@@ -1,40 +1,52 @@
 import 'package:get_it/get_it.dart';
-// Note: AppError is imported from domain layer in actual implementations
-// import 'package:weather_app/domain/error/app_error.dart';
+import 'package:weather_app/core/network/dio_client.dart';
+import 'package:weather_app/data/datasource/remote/api/weather_api.dart';
+import 'package:weather_app/data/datasource/remote/weather_remote_datasource.dart';
+import 'package:weather_app/data/repository/weather_repository_impl.dart';
+import 'package:weather_app/domain/repository/weather_repository.dart';
+import 'package:weather_app/domain/use_case/get_current_weather_use_case.dart';
+import 'package:weather_app/presentation/bloc/weather_bloc.dart';
 
 final getIt = GetIt.instance;
 
 /// Initialize dependency injection
 /// Call this before runApp()
 Future<void> setupDI() async {
-  // Register Remote DataSources
-  // Example:
-  // getIt.registerLazySingleton<WeatherRemoteDataSource>(
-  //   () => WeatherRemoteDataSourceImpl(),
-  // );
+  // Register Network (Singleton)
+  getIt.registerSingleton<DioClient>(
+    DioClient(),
+  );
+
+  // Register API Clients (Singleton with dependencies)
+  getIt.registerSingleton<WeatherApi>(
+    WeatherApi(getIt<DioClient>().dio),
+  );
+
+  // Register Remote DataSources (Singleton with dependencies)
+  getIt.registerSingleton<WeatherRemoteDataSource>(
+    WeatherRemoteDataSourceImpl(
+      getIt<WeatherApi>(),
+    ),
+  );
 
   // Register Repositories (Singleton with dependencies)
-  // Example:
-  // getIt.registerSingletonWithDependencies<WeatherRepository>(
-  //   () => WeatherRepositoryImpl(
-  //     remoteDataSource: getIt<WeatherRemoteDataSource>(),
-  //   ),
-  //   dependsOn: [WeatherRemoteDataSource],
-  // );
+  getIt.registerSingleton<WeatherRepository>(
+    WeatherRepositoryImpl(
+      remoteDataSource: getIt<WeatherRemoteDataSource>(),
+    ),
+  );
 
   // Register UseCases (Factory - prevents state sharing)
-  // Example:
-  // getIt.registerFactory<GetCurrentWeatherUseCase>(
-  //   () => GetCurrentWeatherUseCase(getIt<WeatherRepository>()),
-  // );
+  getIt.registerFactory<GetCurrentWeatherUseCase>(
+    () => GetCurrentWeatherUseCase(getIt<WeatherRepository>()),
+  );
 
   // Register BLoCs (Factory - one per screen)
-  // Example:
-  // getIt.registerFactory<WeatherBloc>(
-  //   () => WeatherBloc(
-  //     getCurrentWeatherUseCase: getIt<GetCurrentWeatherUseCase>(),
-  //   ),
-  // );
+  getIt.registerFactory<WeatherBloc>(
+    () => WeatherBloc(
+      getIt<GetCurrentWeatherUseCase>(),
+    ),
+  );
 
   // Wait for all async dependencies to be ready
   await getIt.allReady();
